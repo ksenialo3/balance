@@ -472,7 +472,8 @@
   </button>
 </div>
 
-  <script src="workouts.js"></script>
+<script src="training-core.js"></script>
+<script src="workouts.js"></script>
 
   <script>
   const params = new URLSearchParams(window.location.search);
@@ -569,22 +570,15 @@
     );
   }
 
-  if (type === 'morning') {
-    document.getElementById('page-title').textContent =
-      'Зарядки ☀️';
+if (type === 'morning') {
+  document.getElementById('page-title').textContent =
+    'Утренние тренировки ☀️';
+}
 
-    document.querySelector('.filters').style.display =
-      'none';
-  }
-
-  if (type === 'evening') {
-    document.getElementById('page-title').textContent =
-      'Вечерние тренировки 🌙';
-
-    document.querySelector(
-      '[data-category="morning"]'
-    ).style.display = 'none';
-  }
+if (type === 'evening') {
+  document.getElementById('page-title').textContent =
+    'Вечерние тренировки 🌙';
+}
 
   function showWeekHint() {
     const hint = document.getElementById('week-hint');
@@ -699,30 +693,20 @@
     });
   }
 
-  function refreshWorkouts() {
-    loadWorkouts();
+function refreshWorkouts() {
+  loadWorkouts();
 
-    let visibleWorkouts = allWorkouts.filter(workout => {
-      if (type === 'morning') {
-        return workout.category === 'morning';
-      }
+  let visibleWorkouts = [...allWorkouts];
 
-      if (type === 'evening') {
-        return workout.category !== 'morning';
-      }
-
-      return true;
-    });
-
-    if (activeCategory !== 'all') {
-      visibleWorkouts = visibleWorkouts.filter(
-        workout => workout.category === activeCategory
-      );
-    }
-
-    renderWorkouts(sortWorkouts(visibleWorkouts));
-    showWeekHint();
+  if (activeCategory !== 'all') {
+    visibleWorkouts = visibleWorkouts.filter(
+      workout => workout.category === activeCategory
+    );
   }
+
+  renderWorkouts(sortWorkouts(visibleWorkouts));
+  showWeekHint();
+}
 
   function closeOpenedCard() {
     if (openedCard) {
@@ -1151,15 +1135,8 @@
       return;
     }
 
-    const completedWorkout = {
-      id: Date.now(),
-      workoutId: workout.id,
-      title: workout.title,
-      category: workout.category,
-      categoryName: workout.categoryName,
-      duration: workout.duration,
-      completedAt: now.toISOString()
-    };
+    const completedWorkout =
+    TrainingCore.createRecord(workout);
 
     history.push(completedWorkout);
 

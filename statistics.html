@@ -247,6 +247,8 @@ button {
 
   </main>
 
+  <script src="training-core.js"></script>
+
  <script>
   const history =
     JSON.parse(localStorage.getItem('workoutHistory')) || [];
@@ -339,7 +341,7 @@ button {
       const date = new Date(item.completedAt);
       const day = date.getDate();
 
-      if (item.category === 'morning') {
+if (TrainingCore.getRecordPeriod(item) === 'morning') {
         const dot =
           document.getElementById(`month-morning-${day}`);
 
@@ -356,22 +358,14 @@ button {
       }
     });
 
-    const counts = {
-      morning: 0,
-      strength: 0,
-      stretching: 0,
-      mfr: 0
-    };
+    const counts =
+  TrainingCore.getCounts(monthHistory);
 
-    let totalMinutes = 0;
+   let totalMinutes = 0;
 
-    monthHistory.forEach(item => {
-      if (counts[item.category] !== undefined) {
-        counts[item.category]++;
-      }
-
-      totalMinutes += Number(item.duration) || 0;
-    });
+monthHistory.forEach(item => {
+  totalMinutes += Number(item.duration) || 0;
+});
 
     document.getElementById('morning-count').textContent =
       counts.morning;

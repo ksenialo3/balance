@@ -24,11 +24,11 @@
       color: #392d33;
     }
 
-    .app {
-      max-width: 430px;
-      margin: 0 auto;
-      padding: 12px 18px;
-    }
+.app {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 12px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+}
 
     .app-title {
       text-align: center;
@@ -558,7 +558,7 @@
     </button>
 
   </main>
-
+<script src="training-core.js"></script>
   <script>
     const history =
       JSON.parse(localStorage.getItem('workoutHistory')) || [];
@@ -642,18 +642,8 @@
              completedDate < endOfWeek;
     });
 
-    const counts = {
-      morning: 0,
-      strength: 0,
-      stretching: 0,
-      mfr: 0
-    };
-
-    thisWeekHistory.forEach(item => {
-      if (counts[item.category] !== undefined) {
-        counts[item.category]++;
-      }
-    });
+    const counts =
+    TrainingCore.getCounts(thisWeekHistory);
 
     thisWeekHistory.forEach(item => {
       const completedDate = new Date(item.completedAt);
@@ -666,7 +656,7 @@
         return;
       }
 
-      if (item.category === 'morning') {
+if (TrainingCore.getRecordPeriod(item) === 'morning') {
         const dot = document.getElementById(`morning-${dayIndex}`);
 
         if (dot) {
@@ -865,11 +855,55 @@
   }
 
   document
-    .getElementById('free-training-form')
-    .addEventListener('submit', function(event) {
-      event.preventDefault();
-      alert('Запись подключим на следующем этапе');
+  .getElementById('free-training-form')
+  .addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const title = document
+      .getElementById('free-training-title')
+      .value.trim();
+
+    const category = document
+      .getElementById('free-training-category')
+      .value;
+
+    const duration = Number(
+      document.getElementById(
+        'free-training-duration'
+      ).value
+    );
+
+    if (
+      !title ||
+      !Object.hasOwn(TrainingCore.categories, category) ||
+      !Number.isInteger(duration) ||
+      duration < 1
+    ) {
+      alert('Проверь данные тренировки');
+      return;
+    }
+
+    const record = TrainingCore.createRecord({
+      title,
+      category,
+      duration
     });
+
+    record.source = 'free';
+
+    const history = TrainingCore.getHistory();
+
+    history.push(record);
+
+    localStorage.setItem(
+      'workoutHistory',
+      JSON.stringify(history)
+    );
+
+    this.reset();
+
+    window.location.reload();
+  });
 </script>
 </body>
 </html>
