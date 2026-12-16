@@ -367,27 +367,7 @@
   <div id="week-hint-content"></div>
 </section>
 
-    <div class="filters">
-  <button class="filter active" data-category="all">
-    Все
-  </button>
-
-  <button class="filter" data-category="morning">
-    Зарядка
-  </button>
-
-  <button class="filter" data-category="strength">
-    Силовые
-  </button>
-
-  <button class="filter" data-category="stretching">
-    Растяжка
-  </button>
-
-  <button class="filter" data-category="mfr">
-    МФР
-  </button>
-</div>
+<div class="filters" id="category-filters"></div>
 
 <div id="workouts-list"></div>
 
@@ -420,12 +400,7 @@
       <div class="field">
         <label for="edit-category">Категория</label>
 
-        <select id="edit-category" required>
-          <option value="morning">Зарядка</option>
-          <option value="strength">Силовая</option>
-          <option value="stretching">Растяжка</option>
-          <option value="mfr">МФР</option>
-        </select>
+      <select id="edit-category" required></select>
       </div>
 
       <div class="field">
@@ -480,14 +455,9 @@
   const type = params.get('type');
 
   const workoutsList = document.getElementById('workouts-list');
-  const filterButtons = document.querySelectorAll('.filter');
-
-  const categoryNames = {
-    morning: 'Зарядка',
-    strength: 'Силовая',
-    stretching: 'Растяжка',
-    mfr: 'МФР'
-  };
+  const filtersContainer = document.getElementById(
+  'category-filters'
+);
 
   let allWorkouts = [];
   let activeCategory = 'all';
@@ -631,29 +601,31 @@ const counts = TrainingCore.getCounts(weekHistory);
 
 delete counts.morning;
 
-    const names = {
-      strength: 'Силовые',
-      stretching: 'Растяжка',
-      mfr: 'МФР'
-    };
-
     content.innerHTML = '';
 
-    Object.keys(counts).forEach(category => {
-      const remaining = Math.max(
-        0,
-        (Number(plan[category]) || 0) - counts[category]
-      );
+TrainingCore.getCategories().forEach(category => {
+  if (category.id === 'morning') return;
 
-      if (remaining > 0) {
-        content.innerHTML += `
-          <div class="week-hint-row">
-            <span>${names[category]}</span>
-            <strong>${remaining}</strong>
-          </div>
-        `;
-      }
-    });
+  const remaining = Math.max(
+    0,
+    (Number(plan[category.id]) || 0) -
+    (counts[category.id] || 0)
+  );
+
+  if (remaining > 0) {
+    const row = document.createElement('div');
+    row.className = 'week-hint-row';
+
+    const name = document.createElement('span');
+    name.textContent = category.name;
+
+    const value = document.createElement('strong');
+    value.textContent = remaining;
+
+    row.append(name, value);
+    content.appendChild(row);
+  }
+});
 
     if (!content.innerHTML) {
       content.textContent = 'Недельная цель выполнена 🌸';
@@ -688,6 +660,7 @@ delete counts.morning;
 
 function refreshWorkouts() {
   loadWorkouts();
+  renderCategoryFilters();
 
   let visibleWorkouts = [...allWorkouts];
 
@@ -749,10 +722,10 @@ function refreshWorkouts() {
         </div>
       `;
 
-      const categoryLabel =
-        workout.categoryName ||
-        categoryNames[workout.category] ||
-        '';
+      const categoryLabel = TrainingCore.getCategoryName(
+      workout.category,
+      workout.categoryName || ''
+      );
 
       wrapper.querySelector('.type').textContent =
         workout.subtype
@@ -901,17 +874,40 @@ function refreshWorkouts() {
     }, true);
   }
 
-  filterButtons.forEach(button => {
+  function renderCategoryFilters() {
+  const categories = [
+    { id: 'all', name: 'Все' },
+    ...TrainingCore.getCategories()
+  ];
+
+  if (!categories.some(item =>
+    item.id === activeCategory
+  )) {
+    activeCategory = 'all';
+  }
+
+  filtersContainer.innerHTML = '';
+
+  categories.forEach(category => {
+    const button = document.createElement('button');
+
+    button.className = 'filter';
+    button.dataset.category = category.id;
+    button.textContent = category.name;
+
+    button.classList.toggle(
+      'active',
+      category.id === activeCategory
+    );
+
     button.addEventListener('click', () => {
-      activeCategory = button.dataset.category;
-
-      filterButtons.forEach(item => {
-        item.classList.toggle('active', item === button);
-      });
-
+      activeCategory = category.id;
       refreshWorkouts();
     });
+
+    filtersContainer.appendChild(button);
   });
+}
 
   document.addEventListener('pointerdown', event => {
     if (!event.target.closest('.workout-wrapper')) {
@@ -950,8 +946,22 @@ function refreshWorkouts() {
     document.getElementById('edit-title').value =
       workout.title;
 
-    document.getElementById('edit-category').value =
-      workout.category;
+    const categorySelect = document.getElementById(
+  'edit-category'
+);
+
+categorySelect.innerHTML = '';
+
+TrainingCore.getCategories().forEach(category => {
+  const option = document.createElement('option');
+
+  option.value = category.id;
+  option.textContent = category.name;
+
+  categorySelect.appendChild(option);
+});
+
+categorySelect.value = workout.category;
 
     document.getElementById('edit-subtype').value =
       workout.subtype || '';
@@ -1030,7 +1040,7 @@ function refreshWorkouts() {
         ...original,
         title,
         category,
-        categoryName: categoryNames[category],
+        categoryName: TrainingCore.getCategoryName(category),
         subtype: document.getElementById(
           'edit-subtype'
         ).value.trim(),
