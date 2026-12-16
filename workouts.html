@@ -70,12 +70,30 @@
     display: none;
   }
 
-  .add-workout {
-    margin-bottom: 18px;
-    background: white;
-    color: #c65f87;
-    border: 2px solid #f7dce7;
-  }
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.page-header h1 {
+  margin: 0;
+}
+
+.add-workout {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: #f7dce7;
+  color: #c65f87;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
   .filter {
     width: auto;
@@ -327,7 +345,24 @@
 
     <a class="back" href="index.html">← На главную</a>
 
-    <h1 id="page-title">Мои тренировки 🌸</h1>
+    <div class="page-header">
+  <h1 id="page-title">Мои тренировки 🌸</h1>
+
+  <button class="add-workout"
+          aria-label="Добавить тренировку"
+          onclick="window.location.href='add-workout.html'">
+
+    <svg width="20" height="20"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+
+  </button>
+</div>
 
     <div class="subtitle">
       Только те тренировки, которые я выбрала сама
@@ -340,9 +375,6 @@
   <div id="week-hint-content"></div>
 </section>
 
-<button class="add-workout" onclick="window.location.href='add-workout.html'">
-  + Добавить тренировку
-</button>
     <div class="filters">
   <button class="filter active" data-category="all">
     Все
