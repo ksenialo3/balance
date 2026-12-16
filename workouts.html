@@ -6,187 +6,320 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body {
-      margin: 0;
-      font-family: 'Montserrat', sans-serif;
-      background: #fff7fa;
-      color: #392d33;
-    }
 
-    .app {
-      max-width: 430px;
-      margin: 0 auto;
-      padding: 24px 18px;
-    }
+<style>
+  * {
+    box-sizing: border-box;
+  }
 
-    .back {
-      display: inline-block;
-      margin-bottom: 22px;
-      color: #c65f87;
-      text-decoration: none;
-      font-weight: bold;
-    }
+  body {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    background: #fff7fa;
+    color: #392d33;
+  }
 
-    h1 {
-      margin: 0 0 8px;
-      font-size: 26px;
-    }
+  .app {
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 24px 18px;
+  }
 
-    .subtitle {
-      color: #9b7c89;
-      margin-bottom: 26px;
-    }
+  .back {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: #c65f87;
+    text-decoration: none;
+    font-weight: 700;
+  }
 
-    .filters {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin-bottom: 24px;
-      padding-bottom: 4px;
-    }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 22px;
+  }
 
-    .add-workout {
-  margin-bottom: 18px;
-  background: white;
-  color: #c65f87;
-  border: 2px solid #f7dce7;
-}
+  .subtitle {
+    color: #9b7c89;
+    margin-bottom: 26px;
+  }
 
-    .filter {
-      width: auto;
-      white-space: nowrap;
-      background: #f7dce7;
-      color: #9f4568;
-      padding: 10px 14px;
-    }
+  button {
+    width: 100%;
+    border: 0;
+    border-radius: 16px;
+    padding: 14px;
+    background: #e978a4;
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
 
-    .filter.active {
-      background: #e978a4;
-      color: white;
-    }
+  .filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-bottom: 24px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
 
-    .workout {
-      background: white;
-      padding: 20px;
-      border-radius: 22px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 20px rgba(120, 70, 90, 0.08);
-    }
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
 
-    .type {
-      display: inline-block;
-      background: #fff0f5;
-      color: #c65f87;
-      padding: 6px 10px;
-      border-radius: 12px;
-      font-size: 13px;
-      margin-bottom: 10px;
-    }
+  .add-workout {
+    margin-bottom: 18px;
+    background: white;
+    color: #c65f87;
+    border: 2px solid #f7dce7;
+  }
 
-    .workout h2 {
-      margin: 0 0 8px;
-      font-size: 20px;
-    }
+  .filter {
+    width: auto;
+    white-space: nowrap;
+    background: #f7dce7;
+    color: #9f4568;
+    padding: 10px 14px;
+  }
 
-    .details {
-      color: #9b7c89;
-      margin-bottom: 18px;
-    }
+  .filter.active {
+    background: #e978a4;
+    color: white;
+  }
 
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 16px;
-      padding: 14px;
-      background: #e978a4;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .delete-button {
-  margin-top: 10px;
-  background: transparent;
-  color: #b88a9c;
-}
-.complete-button {
-  margin-top: 10px;
-  background: #f3bfd2;
-  color: #7f3f59;
-}
+  .workout-wrapper {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 20px rgba(120, 70, 90, 0.08);
+  }
 
-.week-hint {
-  display: none;
-  background: white;
-  padding: 20px;
-  border-radius: 22px;
-  margin-bottom: 18px;
-  box-shadow: 0 6px 20px rgba(120, 70, 90, 0.08);
-}
+  .workout {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    padding: 16px;
+    border-radius: 22px;
+    transition: transform 0.22s ease;
+    touch-action: pan-y;
+  }
 
-.week-hint-title {
-  font-weight: bold;
-  margin-bottom: 10px;
-}
+  .workout-info {
+    flex: 1;
+    min-width: 0;
+  }
 
-.week-hint-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 5px 0;
-  color: #9b7c89;
-}
+  .type {
+    display: inline-block;
+    background: #fff0f5;
+    color: #c65f87;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
 
-.week-hint-row strong {
-  color: #e978a4;
-}
-.video-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgba(20, 15, 20, 0.94);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 20px;
-  box-sizing: border-box;
-}
+  .workout h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
 
-.video-overlay iframe {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-  border-radius: 14px;
-}
-/* Единые размеры текста BALANCE */
+  .details {
+    color: #9b7c89;
+    font-size: 12px;
+  }
 
-body {
-  font-size: 13px;
-}
+  .video-button {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    background: #f7dce7;
+    color: #c65f87;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-h1 {
-  font-size: 22px;
-}
+  .swipe-action {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 72px;
+    padding: 0;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-.workout h2 {
-  font-size: 16px;
-}
+  .swipe-edit {
+    left: 0;
+    background: #f7dce7;
+    color: #c65f87;
+  }
 
-button {
-  font-family: inherit;
-  font-size: 13px;
-}
+  .swipe-complete {
+    right: 0;
+    background: #dcebdc;
+    color: #568564;
+  }
 
-.type {
-  font-size: 12px;
-}
+  .week-hint {
+    display: none;
+    background: white;
+    padding: 20px;
+    border-radius: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(120, 70, 90, 0.08);
+  }
 
-.details,
-.subtitle,
-.week-hint {
-  font-size: 13px;
-}
-  </style>
+  .week-hint-title {
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .week-hint-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    color: #9b7c89;
+  }
+
+  .week-hint-row strong {
+    color: #e978a4;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(57, 45, 51, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay[hidden] {
+    display: none;
+  }
+
+  .edit-modal {
+    width: 100%;
+    max-width: 380px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #fff7fa;
+    padding: 22px;
+    border-radius: 26px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .modal-header h2 {
+    font-size: 16px;
+    margin: 0;
+  }
+
+  .close-button {
+    width: 30px;
+    padding: 0;
+    background: transparent;
+    color: #c65f87;
+    font-size: 24px;
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #f2dce5;
+    border-radius: 12px;
+    background: white;
+    color: #392d33;
+    font-family: inherit;
+    font-size: 16px;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-color: #e978a4;
+  }
+
+  .delete-button {
+    margin-top: 10px;
+    background: transparent;
+    color: #b76c83;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 36px);
+    max-width: 394px;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #e3efe3;
+    color: #42654c;
+    padding: 16px;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(57, 45, 51, 0.12);
+  }
+
+  .toast[hidden] {
+    display: none;
+  }
+
+  .toast span {
+    flex: 1;
+  }
+
+  .toast button {
+    width: auto;
+    padding: 6px;
+    background: transparent;
+    color: #42654c;
+    text-decoration: underline;
+  }
+
+  .empty-list {
+    text-align: center;
+    color: #9b7c89;
+    padding: 24px 0;
+  }
+</style>
 </head>
 <body>
 
@@ -236,335 +369,829 @@ button {
 
   </main>
 
+  <div class="modal-overlay" id="edit-overlay" hidden>
+  <section class="edit-modal"
+           role="dialog"
+           aria-modal="true"
+           aria-labelledby="edit-heading">
+
+    <div class="modal-header">
+      <h2 id="edit-heading">Редактирование</h2>
+
+      <button class="close-button"
+              type="button"
+              aria-label="Закрыть"
+              onclick="closeEdit()">
+        ×
+      </button>
+    </div>
+
+    <form id="edit-form">
+
+      <div class="field">
+        <label for="edit-title">Название</label>
+        <input id="edit-title" type="text" required>
+      </div>
+
+      <div class="field">
+        <label for="edit-category">Категория</label>
+
+        <select id="edit-category" required>
+          <option value="morning">Зарядка</option>
+          <option value="strength">Силовая</option>
+          <option value="stretching">Растяжка</option>
+          <option value="mfr">МФР</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="edit-subtype">Подкатегория</label>
+        <input id="edit-subtype"
+               type="text"
+               placeholder="Необязательно">
+      </div>
+
+      <div class="field">
+        <label for="edit-duration">Продолжительность, минут</label>
+        <input id="edit-duration"
+               type="number"
+               min="1"
+               required>
+      </div>
+
+      <div class="field">
+        <label for="edit-url">Ссылка на видео</label>
+        <input id="edit-url" type="url" required>
+      </div>
+
+      <button type="submit">
+        Сохранить изменения
+      </button>
+
+      <button class="delete-button"
+              type="button"
+              onclick="deleteWorkout(editingId)">
+        Удалить тренировку
+      </button>
+
+    </form>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" hidden>
+  <span id="toast-message"></span>
+
+  <button id="undo-button"
+          type="button"
+          onclick="undoCompletion()">
+    Отменить
+  </button>
+</div>
+
   <script src="workouts.js"></script>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const type = params.get('type');
+  const params = new URLSearchParams(window.location.search);
+  const type = params.get('type');
 
-    const title = document.getElementById('page-title');
+  const workoutsList = document.getElementById('workouts-list');
+  const filterButtons = document.querySelectorAll('.filter');
 
-    if (type === 'morning') {
-      title.textContent = 'Зарядки ☀️';
-    }
-
-    if (type === 'evening') {
-      title.textContent = 'Вечерние тренировки 🌙';
-    }
-const filters =
-  document.querySelector('.filters');
-
-const morningFilter =
-  document.querySelector('[data-category="morning"]');
-
-if (type === 'morning') {
-  filters.style.display = 'none';
-}
-
-if (type === 'evening') {
-  morningFilter.style.display = 'none';
-}
-
-const workoutsList = document.getElementById('workouts-list');
-const savedWorkouts =
-  JSON.parse(localStorage.getItem('myWorkouts')) || [];
-
-const allWorkouts = [
-  ...workoutsData,
-  ...savedWorkouts
-];
-function showWeekHint() {
-  if (type !== 'evening') {
-    return;
-  }
-
-  const now = new Date();
-
-  const startOfWeek = new Date(now);
-  const day = now.getDay();
-  const daysFromMonday = day === 0 ? 6 : day - 1;
-
-  startOfWeek.setDate(
-    now.getDate() - daysFromMonday
-  );
-
-  startOfWeek.setHours(0, 0, 0, 0);
-
-  const year = startOfWeek.getFullYear();
-  const month =
-    String(startOfWeek.getMonth() + 1).padStart(2, '0');
-  const date =
-    String(startOfWeek.getDate()).padStart(2, '0');
-
-  const weekKey =
-    `${year}-${month}-${date}`;
-
-  const weeklyPlans =
-    JSON.parse(localStorage.getItem('weeklyPlans')) || {};
-
-  const plan =
-    weeklyPlans[weekKey];
-
-  if (!plan) {
-    return;
-  }
-
-  const history =
-    JSON.parse(localStorage.getItem('workoutHistory')) || [];
-
-  const endOfWeek = new Date(startOfWeek);
-  endOfWeek.setDate(startOfWeek.getDate() + 7);
-
-  const counts = {
-    strength: 0,
-    stretching: 0,
-    mfr: 0
-  };
-
-  history.forEach(item => {
-    const completedDate =
-      new Date(item.completedAt);
-
-    if (
-      completedDate >= startOfWeek &&
-      completedDate < endOfWeek &&
-      counts[item.category] !== undefined
-    ) {
-      counts[item.category]++;
-    }
-  });
-
-  const remaining = {
-    strength: Math.max(
-      0,
-      plan.strength - counts.strength
-    ),
-
-    stretching: Math.max(
-      0,
-      plan.stretching - counts.stretching
-    ),
-
-    mfr: Math.max(
-      0,
-      plan.mfr - counts.mfr
-    )
-  };
-
-  const names = {
-    strength: 'Силовые',
+  const categoryNames = {
+    morning: 'Зарядка',
+    strength: 'Силовая',
     stretching: 'Растяжка',
     mfr: 'МФР'
   };
 
-  const hint =
-    document.getElementById('week-hint');
+  let allWorkouts = [];
+  let activeCategory = 'all';
+  let openedCard = null;
+  let editingId = null;
+  let toastTimer = null;
+  let lastCompletedId = null;
 
-  const content =
-    document.getElementById('week-hint-content');
+  const icons = {
+    arrow: `
+      <svg width="19" height="19"
+           viewBox="0 0 24 24"
+           fill="none" stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round"
+           stroke-linejoin="round">
+        <path d="M7 17L17 7M7 7h10v10"/>
+      </svg>
+    `,
 
-  const categories =
-    Object.keys(remaining).filter(category =>
-      remaining[category] > 0
-    );
+    check: `
+      <svg width="26" height="26"
+           viewBox="0 0 24 24"
+           fill="none" stroke="currentColor"
+           stroke-width="2.5"
+           stroke-linecap="round"
+           stroke-linejoin="round">
+        <path d="M5 12l4 4L19 6"/>
+      </svg>
+    `,
 
-  hint.style.display = 'block';
+    settings: `
+      <svg width="24" height="24"
+           viewBox="0 0 24 24"
+           fill="none" stroke="currentColor"
+           stroke-width="1.8"
+           stroke-linecap="round">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+        <circle cx="8" cy="6" r="2" fill="#f7dce7"/>
+        <circle cx="15" cy="12" r="2" fill="#f7dce7"/>
+        <circle cx="10" cy="18" r="2" fill="#f7dce7"/>
+      </svg>
+    `
+  };
 
-  if (categories.length === 0) {
-    content.innerHTML =
-      'Недельная цель выполнена 🌸';
-
-    return;
+  function getSavedWorkouts() {
+    return JSON.parse(
+      localStorage.getItem('myWorkouts')
+    ) || [];
   }
 
-  content.innerHTML = '';
+  function getHistory() {
+    return JSON.parse(
+      localStorage.getItem('workoutHistory')
+    ) || [];
+  }
 
-  categories.forEach(category => {
-    content.innerHTML += `
-      <div class="week-hint-row">
-        <span>${names[category]}</span>
-        <strong>${remaining[category]}</strong>
-      </div>
-    `;
-  });
-}
+  function getDeletedIds() {
+    return JSON.parse(
+      localStorage.getItem('deletedWorkoutIds')
+    ) || [];
+  }
 
-showWeekHint();
+  function loadWorkouts() {
+    const deletedIds = getDeletedIds();
+    const workoutMap = new Map();
 
-let visibleWorkouts = allWorkouts;
-
-if (type === 'morning') {
-  visibleWorkouts = allWorkouts.filter(workout =>
-    workout.category === 'morning'
-  );
-}
-
-if (type === 'evening') {
-  visibleWorkouts = allWorkouts.filter(workout =>
-    workout.category !== 'morning'
-  );
-}
-
-function renderWorkouts(workouts) {
-  workoutsList.innerHTML = '';
-
-  workouts.forEach(workout => {
-    workoutsList.innerHTML += `
-      <section class="workout">
-        <div class="type">${workout.categoryName}</div>
-
-        <h2>${workout.title}</h2>
-
-        <div class="details">
-          ${workout.duration} минут
-        </div>
-
-        <button onclick="startWorkout(${workout.id}, '${workout.url}')">
-  Начать тренировку
-</button>
-
-        <button
-          class="complete-button"
-          onclick="completeWorkout(${workout.id})"
-        >
-          ✓ Выполнено
-        </button>
-
-        <button
-          class="delete-button"
-          onclick="deleteWorkout(${workout.id})"
-        >
-          Удалить
-        </button>
-      </section>
-    `;
-  });
-}
-
-renderWorkouts(visibleWorkouts);
-
-const filterButtons =
-  document.querySelectorAll('.filter');
-
-filterButtons.forEach(button => {
-  button.addEventListener('click', function() {
-    const category = this.dataset.category;
-
-    filterButtons.forEach(item => {
-      item.classList.remove('active');
+    workoutsData.forEach(workout => {
+      workoutMap.set(String(workout.id), workout);
     });
 
-    this.classList.add('active');
+    getSavedWorkouts().forEach(workout => {
+      workoutMap.set(String(workout.id), workout);
+    });
 
-    if (category === 'all') {
-      renderWorkouts(visibleWorkouts);
+    allWorkouts = [...workoutMap.values()].filter(
+      workout => !deletedIds.some(
+        id => String(id) === String(workout.id)
+      )
+    );
+  }
+
+  if (type === 'morning') {
+    document.getElementById('page-title').textContent =
+      'Зарядки ☀️';
+
+    document.querySelector('.filters').style.display =
+      'none';
+  }
+
+  if (type === 'evening') {
+    document.getElementById('page-title').textContent =
+      'Вечерние тренировки 🌙';
+
+    document.querySelector(
+      '[data-category="morning"]'
+    ).style.display = 'none';
+  }
+
+  function showWeekHint() {
+    const hint = document.getElementById('week-hint');
+    const content = document.getElementById(
+      'week-hint-content'
+    );
+
+    hint.style.display = 'none';
+
+    if (type !== 'evening') return;
+
+    const now = new Date();
+    const startOfWeek = new Date(now);
+    const day = now.getDay();
+    const daysFromMonday = day === 0 ? 6 : day - 1;
+
+    startOfWeek.setDate(now.getDate() - daysFromMonday);
+    startOfWeek.setHours(0, 0, 0, 0);
+
+    const year = startOfWeek.getFullYear();
+    const month = String(
+      startOfWeek.getMonth() + 1
+    ).padStart(2, '0');
+
+    const date = String(
+      startOfWeek.getDate()
+    ).padStart(2, '0');
+
+    const weekKey = `${year}-${month}-${date}`;
+
+    const weeklyPlans = JSON.parse(
+      localStorage.getItem('weeklyPlans')
+    ) || {};
+
+    const plan = weeklyPlans[weekKey];
+
+    if (!plan) return;
+
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 7);
+
+    const counts = {
+      strength: 0,
+      stretching: 0,
+      mfr: 0
+    };
+
+    getHistory().forEach(item => {
+      const completedDate = new Date(item.completedAt);
+
+      if (
+        completedDate >= startOfWeek &&
+        completedDate < endOfWeek &&
+        counts[item.category] !== undefined
+      ) {
+        counts[item.category]++;
+      }
+    });
+
+    const names = {
+      strength: 'Силовые',
+      stretching: 'Растяжка',
+      mfr: 'МФР'
+    };
+
+    content.innerHTML = '';
+
+    Object.keys(counts).forEach(category => {
+      const remaining = Math.max(
+        0,
+        (Number(plan[category]) || 0) - counts[category]
+      );
+
+      if (remaining > 0) {
+        content.innerHTML += `
+          <div class="week-hint-row">
+            <span>${names[category]}</span>
+            <strong>${remaining}</strong>
+          </div>
+        `;
+      }
+    });
+
+    if (!content.innerHTML) {
+      content.textContent = 'Недельная цель выполнена 🌸';
+    }
+
+    hint.style.display = 'block';
+  }
+
+  function sortWorkouts(workouts) {
+    const lastCompleted = new Map();
+
+    getHistory().forEach(item => {
+      const id = String(item.workoutId);
+      const time = new Date(item.completedAt).getTime();
+
+      if (!Number.isFinite(time)) return;
+
+      const previousTime = lastCompleted.get(id) || 0;
+
+      if (time > previousTime) {
+        lastCompleted.set(id, time);
+      }
+    });
+
+    return [...workouts].sort((a, b) => {
+      const timeA = lastCompleted.get(String(a.id)) || 0;
+      const timeB = lastCompleted.get(String(b.id)) || 0;
+
+      return timeB - timeA;
+    });
+  }
+
+  function refreshWorkouts() {
+    loadWorkouts();
+
+    let visibleWorkouts = allWorkouts.filter(workout => {
+      if (type === 'morning') {
+        return workout.category === 'morning';
+      }
+
+      if (type === 'evening') {
+        return workout.category !== 'morning';
+      }
+
+      return true;
+    });
+
+    if (activeCategory !== 'all') {
+      visibleWorkouts = visibleWorkouts.filter(
+        workout => workout.category === activeCategory
+      );
+    }
+
+    renderWorkouts(sortWorkouts(visibleWorkouts));
+    showWeekHint();
+  }
+
+  function closeOpenedCard() {
+    if (openedCard) {
+      openedCard.style.transform = 'translateX(0)';
+      openedCard = null;
+    }
+  }
+
+  function renderWorkouts(workouts) {
+    closeOpenedCard();
+    workoutsList.innerHTML = '';
+
+    if (!workouts.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-list';
+      empty.textContent = 'Здесь пока нет тренировок 🌸';
+      workoutsList.appendChild(empty);
       return;
     }
 
-    const filteredWorkouts =
-      visibleWorkouts.filter(workout =>
-        workout.category === category
+    workouts.forEach(workout => {
+      const wrapper = document.createElement('section');
+      wrapper.className = 'workout-wrapper';
+
+      wrapper.innerHTML = `
+        <button class="swipe-action swipe-edit"
+                aria-label="Редактировать">
+          ${icons.settings}
+        </button>
+
+        <button class="swipe-action swipe-complete"
+                aria-label="Отметить выполненной">
+          ${icons.check}
+        </button>
+
+        <div class="workout">
+          <div class="workout-info">
+            <div class="type"></div>
+            <h2></h2>
+            <div class="details"></div>
+          </div>
+
+          <button class="video-button"
+                  aria-label="Открыть видео">
+            ${icons.arrow}
+          </button>
+        </div>
+      `;
+
+      const categoryLabel =
+        workout.categoryName ||
+        categoryNames[workout.category] ||
+        '';
+
+      wrapper.querySelector('.type').textContent =
+        workout.subtype
+          ? `${categoryLabel} · ${workout.subtype}`
+          : categoryLabel;
+
+      wrapper.querySelector('h2').textContent =
+        workout.title;
+
+      wrapper.querySelector('.details').textContent =
+        `${workout.duration} мин`;
+
+      wrapper.querySelector('.video-button')
+        .addEventListener('click', () => {
+          closeOpenedCard();
+          startWorkout(workout.id, workout.url);
+        });
+
+      wrapper.querySelector('.swipe-edit')
+        .addEventListener('click', () => {
+          openEdit(workout.id);
+        });
+
+      wrapper.querySelector('.swipe-complete')
+        .addEventListener('click', () => {
+          completeWorkout(workout.id);
+        });
+
+      workoutsList.appendChild(wrapper);
+
+      setupSwipe(wrapper.querySelector('.workout'));
+    });
+  }
+
+  function setupSwipe(card) {
+    let startX = 0;
+    let startY = 0;
+    let startOffset = 0;
+    let offset = 0;
+    let dragging = false;
+    let horizontal = false;
+    let vertical = false;
+    let suppressClick = false;
+    let pointerId = null;
+
+    card.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+
+      if (openedCard && openedCard !== card) {
+        closeOpenedCard();
+      }
+
+      startX = event.clientX;
+      startY = event.clientY;
+
+      startOffset = openedCard === card ? offset : 0;
+      offset = startOffset;
+
+      dragging = true;
+      horizontal = false;
+      vertical = false;
+      suppressClick = false;
+      pointerId = event.pointerId;
+    });
+
+    card.addEventListener('pointermove', event => {
+      if (!dragging || event.pointerId !== pointerId) {
+        return;
+      }
+
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+
+      if (!horizontal && !vertical) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) {
+          return;
+        }
+
+        if (Math.abs(dy) > Math.abs(dx)) {
+          vertical = true;
+          return;
+        }
+
+        horizontal = true;
+        suppressClick = true;
+
+        card.setPointerCapture(event.pointerId);
+        card.style.transition = 'none';
+      }
+
+      if (vertical) return;
+
+      offset = Math.max(
+        -72,
+        Math.min(72, startOffset + dx)
       );
 
-    renderWorkouts(filteredWorkouts);
+      card.style.transform = `translateX(${offset}px)`;
+    });
+
+    function finishSwipe(event, cancelled = false) {
+      if (!dragging || event.pointerId !== pointerId) {
+        return;
+      }
+
+      dragging = false;
+      card.style.transition = '';
+
+      if (!horizontal) return;
+
+      if (cancelled) {
+        offset = startOffset;
+      } else if (offset > 36) {
+        offset = 72;
+      } else if (offset < -36) {
+        offset = -72;
+      } else {
+        offset = 0;
+      }
+
+      card.style.transform = `translateX(${offset}px)`;
+
+      openedCard = offset !== 0 ? card : null;
+    }
+
+    card.addEventListener('pointerup', event => {
+      finishSwipe(event);
+    });
+
+    card.addEventListener('pointercancel', event => {
+      finishSwipe(event, true);
+    });
+
+    card.addEventListener('pointerleave', event => {
+      if (!horizontal) {
+        finishSwipe(event, true);
+      }
+    });
+
+    card.addEventListener('click', event => {
+      if (suppressClick) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        suppressClick = false;
+      }
+    }, true);
+  }
+
+  filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      activeCategory = button.dataset.category;
+
+      filterButtons.forEach(item => {
+        item.classList.toggle('active', item === button);
+      });
+
+      refreshWorkouts();
+    });
   });
-});
 
-function startWorkout(id, url) {
-  const vkVideo = url.match(/video(-?\d+)_(\d+)/);
+  document.addEventListener('pointerdown', event => {
+    if (!event.target.closest('.workout-wrapper')) {
+      closeOpenedCard();
+    }
+  });
 
-  if (vkVideo) {
-    const ownerId = vkVideo[1];
-    const videoId = vkVideo[2];
+  function startWorkout(id, url) {
+    const vkVideo = url.match(/video(-?\d+)_(\d+)/);
 
-    const playerUrl =
-      `https://vk.com/video_ext.php?oid=${ownerId}&id=${videoId}`;
+    if (vkVideo) {
+      const ownerId = vkVideo[1];
+      const videoId = vkVideo[2];
 
-    window.open(playerUrl, '_blank');
-    return;
+      const playerUrl =
+        `https://vk.com/video_ext.php?oid=${ownerId}&id=${videoId}`;
+
+      window.open(playerUrl, '_blank');
+      return;
+    }
+
+    window.open(url, '_blank');
   }
 
-  window.open(url, '_blank');
-}
+  function openEdit(id) {
+    const workout = allWorkouts.find(
+      item => String(item.id) === String(id)
+    );
 
-function deleteWorkout(id) {
-  const savedWorkouts =
-    JSON.parse(localStorage.getItem('myWorkouts')) || [];
+    if (!workout) return;
 
-  const updatedWorkouts =
-    savedWorkouts.filter(workout => workout.id !== id);
+    closeOpenedCard();
 
-  localStorage.setItem(
-    'myWorkouts',
-    JSON.stringify(updatedWorkouts)
-  );
+    editingId = workout.id;
 
-  window.location.reload();
-}
-function completeWorkout(id) {
-  const workout = allWorkouts.find(item => item.id === id);
+    document.getElementById('edit-title').value =
+      workout.title;
 
-  if (!workout) {
-    return;
+    document.getElementById('edit-category').value =
+      workout.category;
+
+    document.getElementById('edit-subtype').value =
+      workout.subtype || '';
+
+    document.getElementById('edit-duration').value =
+      workout.duration;
+
+    document.getElementById('edit-url').value =
+      workout.url;
+
+    document.getElementById('edit-overlay').hidden = false;
+
+    document.body.style.overflow = 'hidden';
   }
 
-  const history =
-    JSON.parse(localStorage.getItem('workoutHistory')) || [];
-const now = new Date();
-
-const duplicate = history.some(item => {
-  if (item.workoutId !== workout.id) {
-    return false;
+  function closeEdit() {
+    document.getElementById('edit-overlay').hidden = true;
+    document.body.style.overflow = '';
+    editingId = null;
   }
 
-  const completedDate = new Date(item.completedAt);
+  document.getElementById('edit-overlay')
+    .addEventListener('click', event => {
+      if (event.target.id === 'edit-overlay') {
+        closeEdit();
+      }
+    });
 
-  const difference =
-    now.getTime() - completedDate.getTime();
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      closeEdit();
+      closeOpenedCard();
+    }
+  });
 
-  return difference >= 0 &&
-         difference < 5 * 60 * 1000;
-});
+  document.getElementById('edit-form')
+    .addEventListener('submit', event => {
+      event.preventDefault();
 
-if (duplicate) {
-  alert('Эта тренировка уже отмечена как выполненная 🌸');
-  return;
-}
+      const original = allWorkouts.find(
+        item => String(item.id) === String(editingId)
+      );
 
-  const completedWorkout = {
-    id: Date.now(),
-    workoutId: workout.id,
-    title: workout.title,
-    category: workout.category,
-    categoryName: workout.categoryName,
-    duration: workout.duration,
-    completedAt: now.toISOString()  };
+      if (!original) return;
 
-  history.push(completedWorkout);
+      const category =
+        document.getElementById('edit-category').value;
 
-  localStorage.setItem(
-    'workoutHistory',
-    JSON.stringify(history)
-  );
+      const title =
+        document.getElementById('edit-title').value.trim();
 
-  const undo = confirm(
-  'Тренировка отмечена как выполненная 🌸\n\nНажми «ОК», чтобы оставить отметку.\n«Отмена» — чтобы удалить её.'
-);
+      const duration = Number(
+        document.getElementById('edit-duration').value
+      );
 
-if (!undo) {
-  const updatedHistory =
-    history.filter(item => item.id !== completedWorkout.id);
+      const url =
+        document.getElementById('edit-url').value.trim();
 
-  localStorage.setItem(
-    'workoutHistory',
-    JSON.stringify(updatedHistory)
-  );
+      if (!title || !Number.isInteger(duration) || duration < 1) {
+        alert('Проверь название и продолжительность');
+        return;
+      }
 
-  alert('Отметка отменена');
-}
-}
+      try {
+        const parsedUrl = new URL(url);
 
-  </script>
+        if (!['https:', 'http:'].includes(parsedUrl.protocol)) {
+          throw new Error();
+        }
+      } catch {
+        alert('Проверь ссылку на видео');
+        return;
+      }
+
+      const updatedWorkout = {
+        ...original,
+        title,
+        category,
+        categoryName: categoryNames[category],
+        subtype: document.getElementById(
+          'edit-subtype'
+        ).value.trim(),
+        duration,
+        url
+      };
+
+      const savedWorkouts = getSavedWorkouts().filter(
+        item => String(item.id) !== String(editingId)
+      );
+
+      savedWorkouts.push(updatedWorkout);
+
+      localStorage.setItem(
+        'myWorkouts',
+        JSON.stringify(savedWorkouts)
+      );
+
+      closeEdit();
+      refreshWorkouts();
+    });
+
+  function deleteWorkout(id) {
+    if (id === null) return;
+
+    const confirmed = confirm(
+      'Удалить тренировку из библиотеки?\n\n' +
+      'История выполненных занятий сохранится.'
+    );
+
+    if (!confirmed) return;
+
+    const updatedWorkouts = getSavedWorkouts().filter(
+      workout => String(workout.id) !== String(id)
+    );
+
+    const deletedIds = getDeletedIds();
+
+    const isBuiltIn = workoutsData.some(
+      workout => String(workout.id) === String(id)
+    );
+
+    if (
+      isBuiltIn &&
+      !deletedIds.some(item => String(item) === String(id))
+    ) {
+      deletedIds.push(id);
+    }
+
+    localStorage.setItem(
+      'deletedWorkoutIds',
+      JSON.stringify(deletedIds)
+    );
+
+    localStorage.setItem(
+      'myWorkouts',
+      JSON.stringify(updatedWorkouts)
+    );
+
+    closeEdit();
+    refreshWorkouts();
+  }
+
+  function completeWorkout(id) {
+    const workout = allWorkouts.find(
+      item => String(item.id) === String(id)
+    );
+
+    if (!workout) return;
+
+    const history = getHistory();
+    const now = new Date();
+
+    const duplicate = history.some(item => {
+      if (String(item.workoutId) !== String(workout.id)) {
+        return false;
+      }
+
+      const difference =
+        now.getTime() -
+        new Date(item.completedAt).getTime();
+
+      return difference >= 0 &&
+             difference < 5 * 60 * 1000;
+    });
+
+    closeOpenedCard();
+
+    if (duplicate) {
+      showToast(
+        'Тренировка уже отмечена 🌸',
+        lastCompletedId !== null
+      );
+
+      return;
+    }
+
+    const completedWorkout = {
+      id: Date.now(),
+      workoutId: workout.id,
+      title: workout.title,
+      category: workout.category,
+      categoryName: workout.categoryName,
+      duration: workout.duration,
+      completedAt: now.toISOString()
+    };
+
+    history.push(completedWorkout);
+
+    localStorage.setItem(
+      'workoutHistory',
+      JSON.stringify(history)
+    );
+
+    lastCompletedId = completedWorkout.id;
+
+    refreshWorkouts();
+
+    showToast('Тренировка выполнена! 🌸', true);
+  }
+
+  function showToast(message, canUndo) {
+    const toast = document.getElementById('toast');
+
+    document.getElementById('toast-message').textContent =
+      message;
+
+    document.getElementById('undo-button').hidden =
+      !canUndo;
+
+    toast.hidden = false;
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+      lastCompletedId = null;
+    }, 7000);
+  }
+
+  function undoCompletion() {
+    if (lastCompletedId === null) return;
+
+    const updatedHistory = getHistory().filter(
+      item => item.id !== lastCompletedId
+    );
+
+    localStorage.setItem(
+      'workoutHistory',
+      JSON.stringify(updatedHistory)
+    );
+
+    lastCompletedId = null;
+
+    refreshWorkouts();
+    showToast('Отметка отменена', false);
+  }
+
+  refreshWorkouts();
+
+  window.addEventListener('pageshow', refreshWorkouts);
+</script>
 
 </body>
 </html>
