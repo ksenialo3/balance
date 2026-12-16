@@ -727,10 +727,14 @@ function refreshWorkouts() {
       workout.categoryName || ''
       );
 
-      wrapper.querySelector('.type').textContent =
-        workout.subtype
-          ? `${categoryLabel} · ${workout.subtype}`
-          : categoryLabel;
+      const subtype = (workout.subtype || '').trim();
+
+wrapper.querySelector('.type').textContent =
+  subtype &&
+  subtype.toLowerCase() !==
+  categoryLabel.trim().toLowerCase()
+    ? `${categoryLabel} · ${subtype}`
+    : categoryLabel;
 
       wrapper.querySelector('h2').textContent =
         workout.title;

@@ -122,7 +122,8 @@
       margin-bottom: 16px;
     }
 
-    input {
+    input,
+    select {
       width: 100%;
       padding: 12px;
       border: 1px solid #f2dce5;
@@ -134,7 +135,8 @@
       outline: none;
     }
 
-    input:focus {
+    input:focus,
+    select:focus {
       border-color: #e978a4;
     }
 
@@ -211,13 +213,35 @@
       </form>
 
     </section>
+<section class="card" id="transfer-editor" hidden>
 
+  <div class="form-header">
+    <h2>Удаление категории</h2>
+
+    <button class="icon-button"
+            aria-label="Закрыть"
+            onclick="closeTransferForm()">
+      ×
+    </button>
+  </div>
+
+  <p id="transfer-message"></p>
+
+  <select id="transfer-category"></select>
+
+  <button class="save-button"
+          onclick="confirmTransfer()">
+    Перенести и удалить
+  </button>
+
+</section>
   </main>
 
   <script src="training-core.js"></script>
-
+  <script src="workouts.js"></script>
   <script>
     let editingId = null;
+    let deletingCategoryId = null;
 
     const icons = {
       edit: `
@@ -311,7 +335,7 @@
       });
     }
 
-    function openCategoryForm(id = null) {
+    function openCategoryForm(id = null) { closeTransferForm();
       editingId = id;
 
       const category = TrainingCore
@@ -407,13 +431,175 @@
         renderCategories();
       });
 
-    function archiveCategory(id) {
-      if (id === 'morning') return;
+    function getLibraryWorkouts() {
+  const saved = JSON.parse(
+    localStorage.getItem('myWorkouts')
+  ) || [];
 
-      alert(
-        'Удаление подключим после обновления библиотеки тренировок'
-      );
+  const deletedIds = JSON.parse(
+    localStorage.getItem('deletedWorkoutIds')
+  ) || [];
+
+  const map = new Map();
+
+  [...workoutsData, ...saved].forEach(workout => {
+    map.set(String(workout.id), workout);
+  });
+
+  return [...map.values()].filter(workout =>
+    !deletedIds.some(
+      id => String(id) === String(workout.id)
+    )
+  );
+}
+
+function archiveCategory(id) {
+  if (id === 'morning') return;
+
+  const category = TrainingCore.getCategories()
+    .find(item => item.id === id);
+
+  if (!category) return;
+
+  const workouts = getLibraryWorkouts().filter(
+    workout => workout.category === id
+  );
+
+  closeCategoryForm();
+  closeTransferForm();
+
+  if (!workouts.length) {
+    const confirmed = confirm(
+      `Удалить категорию «${category.name}»?\n\n` +
+      'История занятий сохранится.'
+    );
+
+    if (confirmed) {
+      finishArchive(id);
     }
+
+    return;
+  }
+
+  deletingCategoryId = id;
+
+  document.getElementById('transfer-message')
+    .textContent =
+      `Категория «${category.name}». ` +
+      `Тренировок в библиотеке: ${workouts.length}. ` +
+      'Выбери, куда их перенести.';
+
+  const select = document.getElementById(
+    'transfer-category'
+  );
+
+  select.innerHTML = '';
+
+  TrainingCore.getCategories()
+    .filter(item => item.id !== id)
+    .forEach(item => {
+      const option = document.createElement('option');
+
+      option.value = item.id;
+      option.textContent = item.name;
+
+      select.appendChild(option);
+    });
+
+  select.selectedIndex = -1;
+
+  document.getElementById('transfer-editor')
+    .hidden = false;
+
+  document.getElementById('transfer-editor')
+    .scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest'
+    });
+}
+
+function closeTransferForm() {
+  deletingCategoryId = null;
+
+  document.getElementById('transfer-editor')
+    .hidden = true;
+}
+
+function confirmTransfer() {
+  if (
+    !deletingCategoryId ||
+    deletingCategoryId === 'morning'
+  ) return;
+
+  const targetId = document.getElementById(
+    'transfer-category'
+  ).value;
+
+  const target = TrainingCore.getCategories()
+    .find(item => item.id === targetId);
+
+  if (!target || targetId === deletingCategoryId) {
+    alert('Выбери категорию для переноса');
+    return;
+  }
+
+  const workouts = getLibraryWorkouts().filter(
+    workout => workout.category === deletingCategoryId
+  );
+
+  const confirmed = confirm(
+    `Перенести тренировки в категорию «${target.name}»?`
+  );
+
+  if (!confirmed) return;
+
+  const saved = JSON.parse(
+    localStorage.getItem('myWorkouts')
+  ) || [];
+
+  const map = new Map(
+    saved.map(workout => [
+      String(workout.id),
+      workout
+    ])
+  );
+
+  workouts.forEach(workout => {
+    map.set(String(workout.id), {
+      ...workout,
+      category: targetId,
+      categoryName: target.name
+    });
+  });
+
+  localStorage.setItem(
+    'myWorkouts',
+    JSON.stringify([...map.values()])
+  );
+
+  finishArchive(deletingCategoryId);
+}
+
+function finishArchive(id) {
+  if (id === 'morning') return;
+
+  const categories =
+    TrainingCore.getCategories(true);
+
+  const category = categories.find(
+    item => item.id === id
+  );
+
+  if (!category) return;
+
+  category.archived = true;
+
+  TrainingCore.saveCategories(categories);
+
+  closeTransferForm();
+  closeCategoryForm();
+  renderCategories();
+}
 
     renderCategories();
   </script>
