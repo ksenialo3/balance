@@ -223,6 +223,88 @@
       margin-top: 6px;
       font-size: 22px;
     }
+    .training-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.training-card {
+  margin-bottom: 0;
+  padding: 18px;
+}
+
+.training-card h2 {
+  margin: 0 0 18px;
+  font-size: 16px;
+}
+
+.training-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.training-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.round-button {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: #f7dce7;
+  color: #c65f87;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.free-training-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.free-training-header h2 {
+  margin: 0;
+}
+
+.free-training-form {
+  margin-top: 16px;
+}
+
+.free-training-form input,
+.free-training-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #f7dce7;
+  border-radius: 12px;
+  background: #fff7fa;
+  color: #392d33;
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+}
+
+.free-training-form input:focus,
+.free-training-form select:focus {
+  border-color: #e978a4;
+}
+
+.free-training-fields {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 10px;
+  margin: 10px 0 14px;
+}
   </style>
 </head>
 
@@ -243,21 +325,130 @@
       </section>
     </div>
 
-    <section class="card">
-      <h2>☀️ Утренняя зарядка</h2>
-      <p>Начни день с движения</p>
-      <button onclick="window.location.href='workouts.html?type=morning'">
-        Выбрать зарядку
-      </button>
-    </section>
+    <div class="training-grid">
 
-    <section class="card">
-      <h2>🌙 Вечерняя тренировка</h2>
-      <p>Выбери то, что подходит тебе сегодня</p>
-      <button onclick="window.location.href='workouts.html?type=evening'">
-        Выбрать тренировку
+  <section class="card training-card">
+    <h2>Утро</h2>
+
+    <div class="training-bottom">
+      <span class="training-emoji">☀️</span>
+
+      <button
+        class="round-button"
+        aria-label="Утренние тренировки"
+        onclick="window.location.href='workouts.html?type=morning'"
+      >
+        <svg width="20" height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M7 17L17 7M7 7h10v10"/>
+        </svg>
       </button>
-    </section>
+    </div>
+  </section>
+
+  <section class="card training-card">
+    <h2>Вечер</h2>
+
+    <div class="training-bottom">
+      <span class="training-emoji">🌙</span>
+
+      <button
+        class="round-button"
+        aria-label="Вечерние тренировки"
+        onclick="window.location.href='workouts.html?type=evening'"
+      >
+        <svg width="20" height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M7 17L17 7M7 7h10v10"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<section class="card">
+
+  <div class="free-training-header">
+    <h2>Свободная тренировка</h2>
+
+    <button
+      class="round-button"
+      id="free-training-toggle"
+      aria-label="Добавить свободную тренировку"
+      aria-expanded="false"
+      onclick="toggleFreeTraining()"
+    >
+      <svg width="20" height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round">
+        <path d="M5 12h14"/>
+        <path id="free-training-plus" d="M12 5v14"/>
+      </svg>
+    </button>
+  </div>
+
+  <form
+    class="free-training-form"
+    id="free-training-form"
+    hidden
+  >
+    <input
+      id="free-training-title"
+      type="text"
+      placeholder="Название тренировки"
+      aria-label="Название тренировки"
+      required
+    >
+
+    <div class="free-training-fields">
+
+      <select
+        id="free-training-category"
+        aria-label="Категория"
+        required
+      >
+        <option value="" disabled selected>
+          Категория
+        </option>
+        <option value="morning">Зарядка</option>
+        <option value="strength">Силовая</option>
+        <option value="stretching">Растяжка</option>
+        <option value="mfr">МФР</option>
+      </select>
+
+      <input
+        id="free-training-duration"
+        type="number"
+        min="1"
+        step="1"
+        placeholder="Минуты"
+        aria-label="Продолжительность в минутах"
+        required
+      >
+
+    </div>
+
+    <button type="submit">
+      Записать
+    </button>
+
+  </form>
+
+</section>
 
     <section class="card plan-reminder" id="plan-reminder">
       <h2>🌸 План на новую неделю</h2>
@@ -651,5 +842,34 @@
 
     showCurrentPhoto();
   </script>
+  <script>
+  function toggleFreeTraining() {
+    const form =
+      document.getElementById('free-training-form');
+
+    const button =
+      document.getElementById('free-training-toggle');
+
+    const plus =
+      document.getElementById('free-training-plus');
+
+    form.hidden = !form.hidden;
+
+    plus.style.display =
+      form.hidden ? '' : 'none';
+
+    button.setAttribute(
+      'aria-expanded',
+      String(!form.hidden)
+    );
+  }
+
+  document
+    .getElementById('free-training-form')
+    .addEventListener('submit', function(event) {
+      event.preventDefault();
+      alert('Запись подключим на следующем этапе');
+    });
+</script>
 </body>
 </html>
