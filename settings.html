@@ -222,6 +222,23 @@ button {
 >
     </section>
 
+    <section class="card">
+  <h2>Обновление приложения</h2>
+
+  <p>
+    Загрузить свежую версию BALANCE.
+    Все сохранённые данные останутся на месте.
+  </p>
+
+  <button
+    style="background: #f7dce7; color: #c65f87;"
+    onclick="window.location.replace(
+      'index.html?refresh=' + Date.now()
+    )">
+    Обновить приложение
+  </button>
+</section>
+
   </main>
 <script>
   function addQuote() {
