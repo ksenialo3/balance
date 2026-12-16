@@ -1,10 +1,52 @@
 const TrainingCore = (() => {
-  const categories = {
-    morning: 'Зарядка',
-    strength: 'Силовая',
-    stretching: 'Растяжка',
-    mfr: 'МФР'
-  };
+const defaultCategories = [
+  { id: 'morning', name: 'Зарядка' },
+  { id: 'strength', name: 'Силовая' },
+  { id: 'stretching', name: 'Растяжка' },
+  { id: 'mfr', name: 'МФР' }
+];
+
+function getCategories(includeArchived = false) {
+  const saved = JSON.parse(
+    localStorage.getItem('workoutCategories')
+  );
+
+  const list = Array.isArray(saved)
+    ? saved
+    : defaultCategories;
+
+  return list
+    .filter(item => includeArchived || !item.archived)
+    .map(item => ({ ...item }));
+}
+
+function saveCategories(list) {
+  localStorage.setItem(
+    'workoutCategories',
+    JSON.stringify(list)
+  );
+}
+
+function getCategoryNames(includeArchived = false) {
+  return Object.fromEntries(
+    getCategories(includeArchived).map(item => [
+      item.id,
+      item.name
+    ])
+  );
+}
+
+function getCategoryName(id, fallback = '') {
+  const category = getCategories(true).find(
+    item => item.id === id
+  );
+
+  return category
+    ? category.name
+    : fallback;
+}
+
+const categories = getCategoryNames();
 
   function getHistory() {
     return JSON.parse(
@@ -47,9 +89,9 @@ const TrainingCore = (() => {
   function getCounts(history) {
     const counts = {};
 
-    Object.keys(categories).forEach(category => {
-      counts[category] = 0;
-    });
+getCategories(true).forEach(category => {
+  counts[category.id] = 0;
+});
 
     const morningDays = new Set();
 
@@ -81,22 +123,30 @@ const TrainingCore = (() => {
       workoutId: workout.id ?? null,
       title: workout.title,
       category: workout.category,
-      categoryName:
-        categories[workout.category] ||
-        workout.categoryName,
+      categoryName: getCategoryName(
+      workout.category,
+     workout.categoryName
+     ),
       duration: Number(workout.duration),
       period: getPeriod(now),
       completedAt: now.toISOString()
     };
   }
 
-  return {
-    categories,
-    getHistory,
-    getPeriod,
-    getRecordPeriod,
-    getDateKey,
-    getCounts,
-    createRecord
-  };
+return {
+  get categories() {
+    return getCategoryNames();
+  },
+  getCategories,
+  saveCategories,
+  getCategoryNames,
+  getCategoryName,
+  getHistory,
+  getPeriod,
+  getRecordPeriod,
+  getDateKey,
+  getCounts,
+  createRecord
+};
+
 })();
