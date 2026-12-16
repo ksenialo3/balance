@@ -416,18 +416,9 @@
 
     <div class="free-training-fields">
 
-      <select
-        id="free-training-category"
-        aria-label="Категория"
-        required
-      >
-        <option value="" disabled selected>
-          Категория
-        </option>
-        <option value="morning">Зарядка</option>
-        <option value="strength">Силовая</option>
-        <option value="stretching">Растяжка</option>
-        <option value="mfr">МФР</option>
+      <select id="free-training-category"
+        aria-label="Категория" required>
+      <option value="" disabled selected>Категория</option>
       </select>
 
       <input
@@ -833,6 +824,32 @@ if (TrainingCore.getRecordPeriod(item) === 'morning') {
     showCurrentPhoto();
   </script>
   <script>
+
+    function loadFreeTrainingCategories() {
+  const select = document.getElementById(
+    'free-training-category'
+  );
+
+  select.innerHTML =
+    '<option value="" disabled selected>Категория</option>';
+
+  TrainingCore.getCategories().forEach(category => {
+    const option = document.createElement('option');
+
+    option.value = category.id;
+    option.textContent = category.name;
+
+    select.appendChild(option);
+  });
+}
+
+loadFreeTrainingCategories();
+
+window.addEventListener(
+  'pageshow',
+  loadFreeTrainingCategories
+);
+
   function toggleFreeTraining() {
     const form =
       document.getElementById('free-training-form');
