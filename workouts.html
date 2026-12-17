@@ -336,6 +336,14 @@
   html {
   touch-action: manipulation;
 }
+#edit-file-name {
+  padding: 12px;
+  background: #f7dce7;
+  border-radius: 12px;
+  color: #c65f87;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
 </style>
 </head>
 <body>
@@ -349,8 +357,7 @@
 
   <button class="add-workout"
           aria-label="Добавить тренировку"
-          onclick="window.location.href='add-workout.html'">
-
+          onclick="window.location.href='add-workout.html' + window.location.search"
     <svg width="20" height="20"
          viewBox="0 0 24 24"
          fill="none"
@@ -425,6 +432,11 @@
       <div class="field">
         <label for="edit-url">Ссылка на видео</label>
         <input id="edit-url" type="url" required>
+      </div>
+
+      <div class="field" id="edit-text-field" hidden>
+        <label>Текстовый файл</label>
+        <div id="edit-file-name"></div>
       </div>
 
       <button type="submit">
@@ -744,13 +756,23 @@ wrapper.querySelector('.type').textContent =
         workout.title;
 
       wrapper.querySelector('.details').textContent =
-        `${workout.duration} мин`;
+        `${workout.duration} мин`+
+         (workout.format === 'text' ? ' · Текст' : '');
 
-      wrapper.querySelector('.video-button')
-        .addEventListener('click', () => {
-          closeOpenedCard();
-          startWorkout(workout.id, workout.url);
-        });
+      const openButton =
+  wrapper.querySelector('.video-button');
+
+openButton.setAttribute(
+  'aria-label',
+  workout.format === 'text'
+    ? 'Открыть текст тренировки'
+    : 'Открыть видео'
+);
+
+openButton.addEventListener('click', () => {
+  closeOpenedCard();
+  startWorkout(workout);
+});
 
       wrapper.querySelector('.swipe-edit')
         .addEventListener('click', () => {
@@ -923,22 +945,48 @@ wrapper.querySelector('.type').textContent =
     }
   });
 
-  function startWorkout(id, url) {
-    const vkVideo = url.match(/video(-?\d+)_(\d+)/);
+function startWorkout(workout) {
 
-    if (vkVideo) {
-      const ownerId = vkVideo[1];
-      const videoId = vkVideo[2];
+  if (workout.format === 'text') {
 
-      const playerUrl =
-        `https://vk.com/video_ext.php?oid=${ownerId}&id=${videoId}`;
+    const readerParams = new URLSearchParams({
+      id: String(workout.id)
+    });
 
-      window.open(playerUrl, '_blank');
-      return;
+    if (type === 'morning' || type === 'evening') {
+      readerParams.set('type', type);
     }
 
-    window.open(url, '_blank');
+    window.location.href =
+      'text-workout.html?' + readerParams.toString();
+
+    return;
   }
+
+  const url = workout.url || '';
+
+  if (!url) {
+    alert('Ссылка на видео отсутствует');
+    return;
+  }
+
+  const vkVideo = url.match(/video(-?\d+)_(\d+)/);
+
+  if (vkVideo) {
+
+    const ownerId = vkVideo[1];
+    const videoId = vkVideo[2];
+
+    const playerUrl =
+      `https://vk.com/video_ext.php?oid=${ownerId}&id=${videoId}`;
+
+    window.open(playerUrl, '_blank');
+
+    return;
+  }
+
+  window.open(url, '_blank');
+}
 
   function openEdit(id) {
     const workout = allWorkouts.find(
@@ -977,8 +1025,23 @@ categorySelect.value = workout.category;
     document.getElementById('edit-duration').value =
       workout.duration;
 
-    document.getElementById('edit-url').value =
-      workout.url;
+const isText = workout.format === 'text';
+
+const urlInput =
+  document.getElementById('edit-url');
+
+document.getElementById('edit-video-field').hidden =
+  isText;
+
+document.getElementById('edit-text-field').hidden =
+  !isText;
+
+urlInput.required = !isText;
+urlInput.disabled = isText;
+urlInput.value = workout.url || '';
+
+document.getElementById('edit-file-name').textContent =
+  workout.fileName || 'Текстовая тренировка';
 
     document.getElementById('edit-overlay').hidden = false;
 
@@ -1025,36 +1088,44 @@ categorySelect.value = workout.category;
         document.getElementById('edit-duration').value
       );
 
-      const url =
-        document.getElementById('edit-url').value.trim();
+    const isText = original.format === 'text';
+
+const url = isText
+  ? ''
+  : document.getElementById('edit-url').value.trim();
 
       if (!title || !Number.isInteger(duration) || duration < 1) {
         alert('Проверь название и продолжительность');
         return;
       }
 
-      try {
-        const parsedUrl = new URL(url);
+      if (!isText) {
+  try {
+    const parsedUrl = new URL(url);
 
-        if (!['https:', 'http:'].includes(parsedUrl.protocol)) {
-          throw new Error();
-        }
-      } catch {
-        alert('Проверь ссылку на видео');
-        return;
-      }
+    if (!['https:', 'http:'].includes(parsedUrl.protocol)) {
+      throw new Error();
+    }
+  } catch {
+    alert('Проверь ссылку на видео');
+    return;
+  }
+}
 
       const updatedWorkout = {
-        ...original,
-        title,
-        category,
-        categoryName: TrainingCore.getCategoryName(category),
-        subtype: document.getElementById(
-          'edit-subtype'
-        ).value.trim(),
-        duration,
-        url
-      };
+  ...original,
+  title,
+  category,
+  categoryName: TrainingCore.getCategoryName(category),
+  subtype: document.getElementById(
+    'edit-subtype'
+  ).value.trim(),
+  duration
+};
+
+if (!isText) {
+  updatedWorkout.url = url;
+}
 
       const savedWorkouts = getSavedWorkouts().filter(
         item => String(item.id) !== String(editingId)
