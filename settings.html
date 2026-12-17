@@ -14,246 +14,280 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #fff7fa;
-      color: #392d33;
-    }
-
-    .app {
-      max-width: 430px;
-      margin: 0 auto;
-      padding: 24px 18px;
-    }
-
-    .back {
-      display: inline-block;
-      margin-bottom: 24px;
-      color: #c65f87;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    h1 {
-      margin: 0 0 24px;
-      font-size: 28px;
-    }
-
-    .card {
-      background: white;
-      padding: 20px;
-      border-radius: 22px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 20px rgba(120, 70, 90, 0.08);
-    }
-
-    .card h2 {
-      margin: 0 0 8px;
-      font-size: 18px;
-    }
-
-    .card p {
-      margin: 0 0 16px;
-      color: #9b7c89;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 16px;
-      padding: 14px;
-      background: #e978a4;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    /* Единый стиль BALANCE */
-
-body {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 13px;
-}
-
-h1 {
-  font-size: 22px;
-}
-
-h2 {
-  font-size: 16px;
-}
-
-h3 {
-  font-size: 14px;
-}
-
-p,
-label,
-input,
-textarea,
-select,
-button {
-  font-family: inherit;
-  font-size: 13px;
-}
-
-button {
-  font-weight: 700;
-}
-/* Финальная настройка размеров текста */
-
-body {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 13px;
-}
-
-h1 {
-  font-size: 22px;
-}
-
-h2 {
-  font-size: 16px;
-}
-
-h3 {
-  font-size: 14px;
-}
-
-p,
-label,
-button,
-input,
-textarea,
-select {
-  font-family: inherit;
-  font-size: 13px;
-}
-
-button {
-  font-weight: 700;
-}
-
 html {
   touch-action: manipulation;
+}
+
+body {
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  background: #fff7fa;
+  color: #392d33;
+}
+
+.app {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 24px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #c65f87;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: 22px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 22px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 20px rgba(120, 70, 90, 0.08);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f4e6ec;
+}
+
+.settings-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.settings-row span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.settings-button {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f7dce7;
+  color: #c65f87;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.settings-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.settings-button:active {
+  transform: scale(0.94);
+}
+
+.settings-button:focus-visible {
+  outline: 2px solid #c65f87;
+  outline-offset: 3px;
 }
   </style>
 </head>
 
 <body>
 
-  <main class="app">
 
-    <a class="back" href="index.html">
-      ← Назад
-    </a>
+<main class="app">
 
-    <h1>Настройки</h1>
+  <a class="back" href="index.html">← Назад</a>
 
-    <section class="card">
-      <h2>✨ Цитаты</h2>
-      <p>
-        Добавляй свои цитаты для главной страницы.
-        Они будут меняться в 05:00 и 15:00.
-      </p>
+  <h1>Настройки</h1>
 
-     <button onclick="addQuote()">
-      Добавить цитату
-     </button>
-    </section>
+  <!-- Персонализация -->
 
-    <section class="card">
-      <h2>🌸 Фото</h2>
-      <p>
-        Добавляй свои фотографии для карточки
-        на главной странице.
-      </p>
+  <section class="card">
 
-      <button onclick="document.getElementById('photo-input').click()">
-  Добавить фото
-</button>
+    <h2>Персонализация</h2>
 
-<input
-  type="file"
-  id="photo-input"
-  accept="image/*"
-  style="display: none;"
->
-    </section>
+    <div class="settings-row">
+      <span>Цитаты</span>
 
-    <section class="card">
-      <h2>Мои материалы</h2>
-      <p>
-        Просматривай и удаляй добавленные
-        цитаты и фотографии.
-      </p>
+      <button
+        class="settings-button"
+        onclick="addQuote()"
+        aria-label="Добавить цитату"
+      >
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+    </div>
 
-      <button onclick="window.location.href='materials.html'">
-  Открыть
-</button>
-    </section>
+    <div class="settings-row">
+      <span>Фотографии</span>
 
-    <section class="card">
-      <h2>Резервная копия</h2>
-      <p>
-        Сохрани копию своих данных,
-        чтобы их можно было восстановить.
-      </p>
+      <button
+        class="settings-button"
+        onclick="document.getElementById('photo-input').click()"
+        aria-label="Добавить фотографию"
+      >
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+    </div>
 
-     <button onclick="createBackup()">
-      Создать резервную копию
-     </button>
-    </section>
+    <div class="settings-row">
+      <span>Мои материалы</span>
 
-    <section class="card">
-      <h2>Восстановление</h2>
-      <p>
-        Восстанови данные BALANCE
-        из ранее сохранённой копии.
-      </p>
+      <button
+        class="settings-button"
+        onclick="window.location.href='materials.html'"
+        aria-label="Открыть мои материалы"
+      >
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M7 17L17 7M7 7h10v10"/>
+        </svg>
+      </button>
+    </div>
 
-      <button onclick="document.getElementById('backup-input').click()">
-  Восстановить из копии
-</button>
+  </section>
 
-<input
-  type="file"
-  id="backup-input"
-  accept=".json,application/json"
-  style="display: none;"
->
-    </section>
+  <!-- Тренировки -->
 
-    <section class="card">
-  <h2>Обновление приложения</h2>
+  <section class="card">
 
-  <p>
-    Загрузить свежую версию BALANCE.
-    Все сохранённые данные останутся на месте.
-  </p>
+    <h2>Тренировки</h2>
 
-  <button
-    style="background: #f7dce7; color: #c65f87;"
-    onclick="window.location.replace(
-      'index.html?refresh=' + Date.now()
-    )">
-    Обновить приложение
-  </button>
-</section>
-<section class="card">
+    <div class="settings-row">
+      <span>Категории</span>
 
-  <h2>Категории</h2>
+      <button
+        class="settings-button"
+        onclick="window.location.href='categories.html'"
+        aria-label="Управление категориями"
+      >
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M7 17L17 7M7 7h10v10"/>
+        </svg>
+      </button>
+    </div>
 
-  <button
-    style="background: #f7dce7; color: #c65f87;"
-    onclick="window.location.href='categories.html'">
-    Управление категориями
-  </button>
+  </section>
 
-</section>
-  </main>
+  <!-- Резервное копирование -->
+
+  <section class="card">
+
+    <h2>Резервное копирование</h2>
+
+    <div class="settings-row">
+      <span>Сохранить данные</span>
+
+      <button
+        class="settings-button"
+        onclick="createBackup()"
+        aria-label="Создать резервную копию"
+      >
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M12 3v12M7 10l5 5 5-5"/>
+          <path d="M4 16v4h16v-4"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="settings-row">
+      <span>Восстановить данные</span>
+
+      <button
+        class="settings-button"
+        onclick="document.getElementById('backup-input').click()"
+        aria-label="Восстановить резервную копию"
+      >
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M12 16V4M7 9l5-5 5 5"/>
+          <path d="M4 16v4h16v-4"/>
+        </svg>
+      </button>
+    </div>
+
+  </section>
+
+  <!-- Приложение -->
+
+  <section class="card">
+
+    <h2>Приложение</h2>
+
+    <div class="settings-row">
+      <span>Обновить приложение</span>
+
+      <button
+        class="settings-button"
+        onclick="window.location.replace('index.html?refresh=' + Date.now())"
+        aria-label="Обновить приложение"
+      >
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M20 7v5h-5"/>
+          <path d="M20 12a8 8 0 1 0-2 5.3"/>
+        </svg>
+      </button>
+    </div>
+
+  </section>
+
+  <!-- Скрытые поля загрузки файлов -->
+
+  <input
+    type="file"
+    id="photo-input"
+    accept="image/*"
+    hidden
+  >
+
+  <input
+    type="file"
+    id="backup-input"
+    accept=".json,application/json"
+    hidden
+  >
+
+</main>
+
 <script>
   function addQuote() {
     const quote = prompt('Напиши новую цитату ✨');
@@ -347,7 +381,13 @@ async function createBackup() {
         JSON.parse(localStorage.getItem('weeklyPlans')) || {},
 
       myQuotes:
-        JSON.parse(localStorage.getItem('myQuotes')) || []
+  JSON.parse(localStorage.getItem('myQuotes')) || [],
+
+workoutCategories:
+  JSON.parse(localStorage.getItem('workoutCategories')),
+
+deletedWorkoutIds:
+  JSON.parse(localStorage.getItem('deletedWorkoutIds')) || []
     },
 
     photos: []
@@ -501,7 +541,48 @@ backupInput.addEventListener('change', async function() {
     if (!hasAllData) {
       throw new Error('В резервной копии не хватает данных');
     }
+const categories = backup.data.workoutCategories;
 
+const deletedIds = backup.data.deletedWorkoutIds;
+
+if (
+  categories !== undefined &&
+  categories !== null
+) {
+  if (
+    !Array.isArray(categories) ||
+    !categories.every(category =>
+      category &&
+      typeof category.id === 'string' &&
+      typeof category.name === 'string' &&
+      category.name.trim()
+    ) ||
+    !categories.some(category =>
+      category.id === 'morning' &&
+      !category.archived
+    ) ||
+    new Set(
+      categories.map(category => category.id)
+    ).size !== categories.length
+  ) {
+    throw new Error('Некорректные данные категорий');
+  }
+}
+
+if (
+  deletedIds !== undefined &&
+  (
+    !Array.isArray(deletedIds) ||
+    !deletedIds.every(id =>
+      typeof id === 'string' ||
+      typeof id === 'number'
+    )
+  )
+) {
+  throw new Error(
+    'Некорректные данные удалённых тренировок'
+  );
+}
     const shouldRestore =
   confirm(
     'Резервная копия проверена 🌸\n\n' +
@@ -532,6 +613,19 @@ localStorage.setItem(
 localStorage.setItem(
   'myQuotes',
   JSON.stringify(backup.data.myQuotes)
+);
+if (Array.isArray(backup.data.workoutCategories)) {
+  localStorage.setItem(
+    'workoutCategories',
+    JSON.stringify(backup.data.workoutCategories)
+  );
+} else {
+  localStorage.removeItem('workoutCategories');
+}
+
+localStorage.setItem(
+  'deletedWorkoutIds',
+  JSON.stringify(backup.data.deletedWorkoutIds || [])
 );
 await restorePhotos(backup.photos);
 alert(

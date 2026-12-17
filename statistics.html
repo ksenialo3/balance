@@ -29,13 +29,8 @@
     }
 
     h1 {
-      margin: 0 0 8px;
+      margin: 0 0 24px;
       font-size: 30px;
-    }
-
-    .subtitle {
-      color: #9b7c89;
-      margin-bottom: 26px;
     }
 
     .card {
@@ -68,6 +63,11 @@
       font-weight: bold;
       color: #c65f87;
     }
+
+    .archived-category {
+  color: #9b7c89;
+}
+
     .calendar-weekdays,
 .calendar-grid {
   display: grid;
@@ -183,10 +183,6 @@ html {
 
     <h1>Статистика 🌸</h1>
 
-    <div class="subtitle">
-      Мой прогресс и регулярность
-    </div>
-
     <section class="card">
 
       <div class="month-navigation">
@@ -213,29 +209,7 @@ html {
 
     </section>
 
-    <section class="card">
-
-      <div class="stats-row">
-        <span>Зарядка</span>
-        <span class="stats-value" id="morning-count">0</span>
-      </div>
-
-      <div class="stats-row">
-        <span>Силовые</span>
-        <span class="stats-value" id="strength-count">0</span>
-      </div>
-
-      <div class="stats-row">
-        <span>Растяжка</span>
-        <span class="stats-value" id="stretching-count">0</span>
-      </div>
-
-      <div class="stats-row">
-        <span>МФР</span>
-        <span class="stats-value" id="mfr-count">0</span>
-      </div>
-
-    </section>
+<section class="card" id="category-stats"></section>
 
     <section class="card">
       <div class="stats-row">
@@ -254,9 +228,7 @@ html {
   <script src="training-core.js"></script>
 
  <script>
-  const history =
-    JSON.parse(localStorage.getItem('workoutHistory')) || [];
-
+ 
   const monthNames = [
     'Январь',
     'Февраль',
@@ -287,7 +259,7 @@ html {
     document.getElementById('month-title').textContent =
       `${monthNames[month]} ${year}`;
 
-    const monthHistory = history.filter(item => {
+const monthHistory = TrainingCore.getHistory().filter(item => {
       const date = new Date(item.completedAt);
 
       return (
@@ -371,17 +343,36 @@ monthHistory.forEach(item => {
   totalMinutes += Number(item.duration) || 0;
 });
 
-    document.getElementById('morning-count').textContent =
-      counts.morning;
+const categoryStats = document.getElementById(
+  'category-stats'
+);
 
-    document.getElementById('strength-count').textContent =
-      counts.strength;
+categoryStats.innerHTML = '';
 
-    document.getElementById('stretching-count').textContent =
-      counts.stretching;
+TrainingCore.getCategories(true).forEach(category => {
+  const count = counts[category.id] || 0;
 
-    document.getElementById('mfr-count').textContent =
-      counts.mfr;
+  if (category.archived && count === 0) {
+    return;
+  }
+
+  const row = document.createElement('div');
+  row.className = 'stats-row';
+
+  const name = document.createElement('span');
+  name.textContent = category.name;
+
+  if (category.archived) {
+    name.classList.add('archived-category');
+  }
+
+  const value = document.createElement('span');
+  value.className = 'stats-value';
+  value.textContent = count;
+
+  row.append(name, value);
+  categoryStats.appendChild(row);
+});
 
     document.getElementById('total-count').textContent =
       monthHistory.length;
@@ -409,6 +400,8 @@ monthHistory.forEach(item => {
     });
 
   renderMonth();
+
+  window.addEventListener('pageshow', renderMonth);
 </script>
 
 </body>
