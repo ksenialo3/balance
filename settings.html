@@ -106,6 +106,25 @@ h1 {
   outline: 2px solid #c65f87;
   outline-offset: 3px;
 }
+
+#update-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#update-button:disabled svg {
+  animation: updating 1s linear infinite;
+}
+
+@keyframes updating {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
   </style>
 </head>
 
@@ -255,7 +274,8 @@ h1 {
 
       <button
         class="settings-button"
-        onclick="window.location.replace('index.html?refresh=' + Date.now())"
+        id="update-button"
+        onclick="updateApp()"
         aria-label="Обновить приложение"
       >
         <svg viewBox="0 0 24 24" fill="none"
@@ -700,6 +720,82 @@ async function restorePhotos(photos) {
       reject(request.error);
     };
   });
+}
+async function updateApp() {
+  const button =
+    document.getElementById('update-button');
+
+  button.disabled = true;
+
+  const originalContent = button.innerHTML;
+
+  try {
+    if ('serviceWorker' in navigator) {
+      const registration =
+        await navigator.serviceWorker.getRegistration();
+
+      if (registration) {
+        await registration.update();
+      }
+    }
+
+    if ('caches' in window) {
+      const cacheNames = await caches.keys();
+
+      await Promise.all(
+        cacheNames
+          .filter(name => name.startsWith('balance'))
+          .map(name => caches.delete(name))
+      );
+    }
+
+    const files = [
+      'index.html',
+      'workouts.html',
+      'add-workout.html',
+      'weekly-plan.html',
+      'statistics.html',
+      'settings.html',
+      'materials.html',
+      'categories.html',
+      'workouts.js',
+      'training-core.js',
+      'manifest.json',
+      'icon.svg'
+    ];
+
+    await Promise.all(
+      files.map(async function(file) {
+        const response = await fetch(file, {
+          cache: 'reload'
+        });
+
+        if (!response.ok) {
+          throw new Error(file);
+        }
+
+        await response.arrayBuffer();
+      })
+    );
+
+    alert('Приложение обновлено 🌸');
+
+    window.location.replace(
+      'index.html?refresh=' + Date.now()
+    );
+
+  } catch (error) {
+    console.error(error);
+
+    alert(
+      'Не удалось обновить приложение. ' +
+      'Проверь подключение к интернету и попробуй снова.'
+    );
+
+  } finally {
+    button.disabled = false;
+    button.innerHTML = originalContent;
+  }
 }
 </script>
 </body>
