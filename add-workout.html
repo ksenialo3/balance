@@ -1,13 +1,31 @@
+
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Новая тренировка — BALANCE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      touch-action: manipulation;
+    }
+
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
       background: #fff7fa;
       color: #392d33;
     }
@@ -15,46 +33,49 @@
     .app {
       max-width: 430px;
       margin: 0 auto;
-      padding: 24px 18px;
+      padding: 24px 18px calc(28px + env(safe-area-inset-bottom, 0px));
     }
 
     .back {
       display: inline-block;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       color: #c65f87;
       text-decoration: none;
-      font-weight: bold;
+      font-weight: 700;
     }
 
     h1 {
-      margin: 0 0 8px;
-      font-size: 30px;
+      margin: 0 0 24px;
+      font-size: 22px;
     }
 
-    .subtitle {
-      color: #9b7c89;
-      margin-bottom: 28px;
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(120, 70, 90, 0.08);
     }
 
     .field {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
-    label {
+    label,
+    .field-label {
       display: block;
       margin-bottom: 8px;
-      font-weight: bold;
+      font-weight: 600;
     }
 
     input,
     select {
-      box-sizing: border-box;
       width: 100%;
-      padding: 14px;
-      border: 2px solid #f2dce5;
-      border-radius: 16px;
-      background: white;
+      padding: 12px;
+      border: 1px solid #f2dce5;
+      border-radius: 12px;
+      background: #fff7fa;
       color: #392d33;
+      font-family: inherit;
       font-size: 16px;
     }
 
@@ -64,22 +85,89 @@
       border-color: #e978a4;
     }
 
-    .save-button {
-      width: 100%;
+    button {
       border: 0;
-      border-radius: 16px;
-      padding: 15px;
-      background: #e978a4;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
-      margin-top: 8px;
     }
 
-    html {
-  touch-action: manipulation;
-}
+    .format-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .format-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 10px;
+      border-radius: 16px;
+      background: #fff7fa;
+      color: #c65f87;
+    }
+
+    .format-button.active {
+      background: #f7dce7;
+    }
+
+    .format-button svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .file-picker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 14px;
+      border: 1px dashed #e978a4;
+      border-radius: 16px;
+      background: #fff7fa;
+      color: #c65f87;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .file-picker svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .file-hint {
+      font-size: 11px;
+      font-weight: 400;
+      color: #9b7c89;
+    }
+
+    #file-name {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #568564;
+      overflow-wrap: anywhere;
+    }
+
+    .save-button {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      background: #e978a4;
+      color: white;
+      margin-top: 4px;
+    }
+
+    .save-button:disabled {
+      opacity: 0.6;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
   </style>
 </head>
 
@@ -87,58 +175,144 @@
 
   <main class="app">
 
-    <a class="back" href="workouts.html">← Назад к тренировкам</a>
+    <a class="back" id="back-link" href="workouts.html">
+      ← Назад к тренировкам
+    </a>
 
     <h1>Новая тренировка 🌸</h1>
 
-    <div class="subtitle">
-      Добавь тренировку в свою библиотеку
-    </div>
-
-    <form id="workout-form">
+    <form class="card" id="workout-form">
 
       <div class="field">
         <label for="title">Название</label>
-        <input
-          id="title"
-          type="text"
-          placeholder="Например: Пилатес на всё тело"
-          required
-        >
+        <input id="title"
+               type="text"
+               placeholder="Название тренировки"
+               required>
       </div>
 
       <div class="field">
         <label for="category">Категория</label>
-
         <select id="category" required>
-        <option value="" disabled selected>
-         Выбери категорию
-        </option>
+          <option value="" disabled selected>
+            Выбери категорию
+          </option>
         </select>
       </div>
 
       <div class="field">
-        <label for="duration">Продолжительность, минут</label>
-        <input
-          id="duration"
-          type="number"
-          min="1"
-          placeholder="Например: 40"
-          required
-        >
+        <label for="duration">
+          Продолжительность, минут
+        </label>
+
+        <input id="duration"
+               type="number"
+               min="1"
+               step="1"
+               placeholder="Например: 40"
+               required>
       </div>
 
       <div class="field">
-        <label for="url">Ссылка на видео ВК</label>
-        <input
-          id="url"
-          type="url"
-          placeholder="Вставь ссылку"
-          required
-        >
+
+        <div class="field-label">
+          Формат тренировки
+        </div>
+
+        <div class="format-switch">
+
+          <button type="button"
+                  class="format-button active"
+                  id="video-format"
+                  aria-pressed="true"
+                  onclick="setFormat('video')">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linejoin="round">
+              <rect x="3" y="5"
+                    width="18" height="14" rx="3"/>
+              <path d="M10 9l5 3-5 3z"/>
+            </svg>
+
+            Видео
+
+          </button>
+
+          <button type="button"
+                  class="format-button"
+                  id="text-format"
+                  aria-pressed="false"
+                  onclick="setFormat('text')">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+              <path d="M6 3h8l4 4v14H6z"/>
+              <path d="M14 3v5h4M9 12h6M9 16h6"/>
+            </svg>
+
+            Текст
+
+          </button>
+
+        </div>
+
       </div>
 
-      <button class="save-button" type="submit">
+      <div class="field" id="video-field">
+
+        <label for="url">Ссылка на видео</label>
+
+        <input id="url"
+               type="url"
+               placeholder="Вставь ссылку"
+               required>
+
+      </div>
+
+      <div class="field" id="text-field" hidden>
+
+        <button type="button"
+                class="file-picker"
+                style="width: 100%;"
+                onclick="document.getElementById('text-file').click()">
+
+          <svg viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.8"
+               stroke-linecap="round"
+               stroke-linejoin="round">
+            <path d="M12 16V4M7 9l5-5 5 5"/>
+            <path d="M4 16v4h16v-4"/>
+          </svg>
+
+          Выбрать текстовый файл
+
+          <span class="file-hint">
+            Формат TXT
+          </span>
+
+        </button>
+
+        <input id="text-file"
+               type="file"
+               accept=".txt,text/plain"
+               hidden>
+
+        <div id="file-name" role="status" hidden></div>
+
+      </div>
+
+      <button class="save-button"
+              id="save-button"
+              type="submit">
         Сохранить тренировку
       </button>
 
@@ -146,97 +320,255 @@
 
   </main>
 
-<script src="training-core.js"></script>
+  <script src="training-core.js"></script>
 
-<script>
-  const form = document.getElementById('workout-form');
-  const categorySelect = document.getElementById('category');
+  <script>
 
-  function loadCategories() {
-    const selectedCategory = categorySelect.value;
+    const form =
+      document.getElementById('workout-form');
 
-    categorySelect.innerHTML =
-      '<option value="" disabled selected>Выбери категорию</option>';
+    const categorySelect =
+      document.getElementById('category');
 
-    TrainingCore.getCategories().forEach(category => {
-      const option = document.createElement('option');
+    const fileInput =
+      document.getElementById('text-file');
 
-      option.value = category.id;
-      option.textContent = category.name;
+    const urlInput =
+      document.getElementById('url');
 
-      categorySelect.appendChild(option);
+    const saveButton =
+      document.getElementById('save-button');
+
+    let workoutFormat = 'video';
+
+    const params =
+      new URLSearchParams(window.location.search);
+
+    const period = params.get('type');
+
+    const returnUrl =
+      period === 'morning' || period === 'evening'
+        ? 'workouts.html?type=' + period
+        : 'workouts.html';
+
+    document.getElementById('back-link').href =
+      returnUrl;
+
+    function loadCategories() {
+
+      const selectedCategory = categorySelect.value;
+
+      categorySelect.innerHTML =
+        '<option value="" disabled selected>Выбери категорию</option>';
+
+      TrainingCore.getCategories().forEach(category => {
+
+        const option =
+          document.createElement('option');
+
+        option.value = category.id;
+        option.textContent = category.name;
+
+        categorySelect.appendChild(option);
+
+      });
+
+      if (TrainingCore.getCategories().some(
+        item => item.id === selectedCategory
+      )) {
+        categorySelect.value = selectedCategory;
+      }
+
+    }
+
+    function setFormat(format) {
+
+      workoutFormat = format;
+
+      const isVideo = format === 'video';
+
+      const videoButton =
+        document.getElementById('video-format');
+
+      const textButton =
+        document.getElementById('text-format');
+
+      videoButton.classList.toggle(
+        'active', isVideo
+      );
+
+      textButton.classList.toggle(
+        'active', !isVideo
+      );
+
+      videoButton.setAttribute(
+        'aria-pressed', String(isVideo)
+      );
+
+      textButton.setAttribute(
+        'aria-pressed', String(!isVideo)
+      );
+
+      document.getElementById('video-field').hidden =
+        !isVideo;
+
+      document.getElementById('text-field').hidden =
+        isVideo;
+
+      urlInput.required = isVideo;
+      urlInput.disabled = !isVideo;
+
+    }
+
+    fileInput.addEventListener('change', function() {
+
+      const file = fileInput.files[0];
+
+      const fileName =
+        document.getElementById('file-name');
+
+      fileName.hidden = !file;
+
+      fileName.textContent = file
+        ? '✓ ' + file.name
+        : '';
+
     });
 
-    if (TrainingCore.getCategories().some(
-      item => item.id === selectedCategory
-    )) {
-      categorySelect.value = selectedCategory;
-    }
-  }
+    loadCategories();
 
-  loadCategories();
+    setFormat('video');
 
-  window.addEventListener('pageshow', loadCategories);
-
-  form.addEventListener('submit', function(event) {
-    event.preventDefault();
-
-    const title = document.getElementById(
-      'title'
-    ).value.trim();
-
-    const category = categorySelect.value;
-
-    const duration = Number(
-      document.getElementById('duration').value
+    window.addEventListener(
+      'pageshow', loadCategories
     );
 
-    const url = document.getElementById(
-      'url'
-    ).value.trim();
+    form.addEventListener('submit', async function(event) {
 
-    if (
-      !title ||
-      !Object.hasOwn(TrainingCore.categories, category) ||
-      !Number.isInteger(duration) ||
-      duration < 1
-    ) {
-      alert('Проверь данные тренировки');
-      return;
-    }
+      event.preventDefault();
 
-    try {
-      const parsedUrl = new URL(url);
+      if (saveButton.disabled) return;
 
-      if (!['https:', 'http:'].includes(parsedUrl.protocol)) {
-        throw new Error();
+      const title =
+        document.getElementById('title').value.trim();
+
+      const category = categorySelect.value;
+
+      const duration = Number(
+        document.getElementById('duration').value
+      );
+
+      if (
+        !title ||
+        !Object.hasOwn(TrainingCore.categories, category) ||
+        !Number.isInteger(duration) ||
+        duration < 1
+      ) {
+        alert('Проверь данные тренировки');
+        return;
       }
-    } catch {
-      alert('Проверь ссылку на видео');
-      return;
-    }
 
-    const newWorkout = {
-      id: Date.now(),
-      title,
-      category,
-      categoryName: TrainingCore.getCategoryName(category),
-      duration,
-      url
-    };
+      saveButton.disabled = true;
 
-    const savedWorkouts =
-      JSON.parse(localStorage.getItem('myWorkouts')) || [];
+      try {
 
-    savedWorkouts.push(newWorkout);
+        const newWorkout = {
+          id: Date.now(),
+          title,
+          category,
+          categoryName:
+            TrainingCore.getCategoryName(category),
+          duration,
+          format: workoutFormat
+        };
 
-    localStorage.setItem(
-      'myWorkouts',
-      JSON.stringify(savedWorkouts)
-    );
+        if (workoutFormat === 'video') {
 
-    window.location.href = 'workouts.html';
-  });
-</script>
+          const url = urlInput.value.trim();
+
+          try {
+
+            const parsedUrl = new URL(url);
+
+            if (!['https:', 'http:'].includes(
+              parsedUrl.protocol
+            )) {
+              throw new Error();
+            }
+
+          } catch {
+            throw new Error('Проверь ссылку на видео');
+          }
+
+          newWorkout.url = url;
+
+        } else {
+
+          const file = fileInput.files[0];
+
+          if (!file) {
+            throw new Error('Выбери текстовый файл');
+          }
+
+          if (!file.name.toLowerCase().endsWith('.txt')) {
+            throw new Error('Выбери файл формата TXT');
+          }
+
+          if (file.size > 512 * 1024) {
+            throw new Error('Текстовый файл слишком большой');
+          }
+
+          const text = await file.text();
+
+          if (!text.trim()) {
+            throw new Error('Текстовый файл пуст');
+          }
+
+          if (text.includes('\uFFFD')) {
+            throw new Error(
+              'Не удалось прочитать текст. ' +
+              'Сохрани файл в кодировке UTF-8.'
+            );
+          }
+
+          newWorkout.text = text;
+          newWorkout.fileName = file.name;
+
+        }
+
+        const savedWorkouts = JSON.parse(
+          localStorage.getItem('myWorkouts')
+        ) || [];
+
+        savedWorkouts.push(newWorkout);
+
+        localStorage.setItem(
+          'myWorkouts',
+          JSON.stringify(savedWorkouts)
+        );
+
+        window.location.href = returnUrl;
+
+      } catch (error) {
+
+        if (error.name === 'QuotaExceededError') {
+          alert('Недостаточно места для сохранения тренировки');
+        } else {
+          alert(
+            error.message ||
+            'Не удалось сохранить тренировку'
+          );
+        }
+
+      } finally {
+
+        saveButton.disabled = false;
+
+      }
+
+    });
+
+  </script>
+
 </body>
 </html>
