@@ -489,25 +489,7 @@
     <section class="card progress">
       <h2>План недели</h2>
 
-      <div class="progress-row">
-        <span>Зарядка</span>
-        <strong id="morning-progress">0/7</strong>
-      </div>
-
-      <div class="progress-row">
-        <span>Силовые</span>
-        <strong id="strength-progress">0/3</strong>
-      </div>
-
-      <div class="progress-row">
-        <span>Растяжка</span>
-        <strong id="stretching-progress">0/1</strong>
-      </div>
-
-      <div class="progress-row">
-        <span>МФР</span>
-        <strong id="mfr-progress">0/1</strong>
-      </div>
+      <div id="weekly-progress"></div>
 
       <button
         id="plan-button"
@@ -633,9 +615,6 @@
              completedDate < endOfWeek;
     });
 
-    const counts =
-    TrainingCore.getCounts(thisWeekHistory);
-
     thisWeekHistory.forEach(item => {
       const completedDate = new Date(item.completedAt);
 
@@ -668,10 +647,6 @@ if (TrainingCore.getRecordPeriod(item) === 'morning') {
 
     const weekKey = `${year}-${month}-${date}`;
 
-    const weeklyPlans =
-      JSON.parse(localStorage.getItem('weeklyPlans')) || {};
-
-    const weeklyPlan = weeklyPlans[weekKey];
 
     const planButton =
       document.getElementById('plan-button');
@@ -679,39 +654,69 @@ if (TrainingCore.getRecordPeriod(item) === 'morning') {
     const planReminder =
       document.getElementById('plan-reminder');
 
-    if (weeklyPlan) {
-      planButton.textContent = 'Изменить план';
-      planReminder.style.display = 'none';
-    } else {
-      planButton.textContent = 'Составить план';
-      planReminder.style.display = 'block';
-    }
+    function renderWeeklyProgress() {
+  const container = document.getElementById(
+    'weekly-progress'
+  );
 
-    if (!weeklyPlan) {
-      document.getElementById('morning-progress').textContent =
-        `${counts.morning}/—`;
+  const plans = JSON.parse(
+    localStorage.getItem('weeklyPlans')
+  ) || {};
 
-      document.getElementById('strength-progress').textContent =
-        `${counts.strength}/—`;
+  const currentPlan = plans[weekKey];
 
-      document.getElementById('stretching-progress').textContent =
-        `${counts.stretching}/—`;
+  const weekHistory = TrainingCore.getHistory()
+    .filter(item => {
+      const completedDate = new Date(
+        item.completedAt
+      );
 
-      document.getElementById('mfr-progress').textContent =
-        `${counts.mfr}/—`;
-    } else {
-      document.getElementById('morning-progress').textContent =
-        `${counts.morning}/${weeklyPlan.morning}`;
+      return completedDate >= startOfWeek &&
+             completedDate < endOfWeek;
+    });
 
-      document.getElementById('strength-progress').textContent =
-        `${counts.strength}/${weeklyPlan.strength}`;
+  const currentCounts =
+    TrainingCore.getCounts(weekHistory);
 
-      document.getElementById('stretching-progress').textContent =
-        `${counts.stretching}/${weeklyPlan.stretching}`;
+  container.innerHTML = '';
 
-      document.getElementById('mfr-progress').textContent =
-        `${counts.mfr}/${weeklyPlan.mfr}`;
-    }
+  TrainingCore.getCategories().forEach(category => {
+    const row = document.createElement('div');
+    row.className = 'progress-row';
+
+    const name = document.createElement('span');
+    name.textContent = category.name;
+
+    const value = document.createElement('strong');
+
+    const completed =
+      currentCounts[category.id] || 0;
+
+    const target = currentPlan
+      ? (currentPlan[category.id] ?? 0)
+      : '—';
+
+    value.textContent = `${completed}/${target}`;
+
+    row.append(name, value);
+    container.appendChild(row);
+  });
+
+  planButton.textContent = currentPlan
+    ? 'Изменить план'
+    : 'Составить план';
+
+  planReminder.style.display = currentPlan
+    ? 'none'
+    : 'block';
+}
+
+renderWeeklyProgress();
+
+window.addEventListener(
+  'pageshow',
+  renderWeeklyProgress
+);
   </script>
 
   <script>
